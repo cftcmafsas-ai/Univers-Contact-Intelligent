@@ -152,6 +152,17 @@
       .translator-controls { grid-template-columns:1fr 1fr; }
       .translator-controls button { grid-column:1/-1; }
     }
+  
+    .nuage-history{margin:0 0 14px;padding:13px;border:1px solid rgba(230,184,92,.3);border-radius:13px;background:rgba(230,184,92,.055)}
+    .nuage-history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+    .nuage-history-head strong{color:var(--gold-light);font-size:.88rem}
+    .nuage-history-status{font-size:.76rem;color:var(--muted)}
+    .nuage-history-list{display:grid;gap:8px;max-height:380px;overflow:auto}
+    .nuage-history-item{padding:10px;border:1px solid rgba(133,180,201,.16);border-radius:10px;background:rgba(3,15,25,.35)}
+    .nuage-history-item header{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:.78rem;color:var(--cyan-soft)}
+    .nuage-history-item p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.45}
+    .nuage-history-item a{display:inline-block;margin:7px 8px 0 0;color:var(--gold-light);font-size:.78rem}
+    .nuage-history-empty{color:var(--muted);font-size:.82rem;padding:8px 0}
   </style>
 </head>
 <body>
@@ -237,7 +248,7 @@
               <div class="field full"><label for="eventText">Contenu / description</label><textarea id="eventText" placeholder="Résumé de l'échange, lien ou nom du fichier…" disabled></textarea></div>
               <div class="field full"><button class="btn small" id="saveEventBtn" disabled>Enregistrer l'échange</button></div>
             </div>
-            <div class="timeline" id="timeline"><div class="empty">L'historique des échanges apparaîtra ici.</div></div>
+            <div class="nuage-history" id="nuageHistory"><div class="nuage-history-head"><strong>Historique synchronisé avec Mon Nuage</strong><span class="nuage-history-status" id="nuageHistoryStatus">En attente de la session Mon Univers</span></div><div class="nuage-history-list" id="nuageHistoryList"><div class="nuage-history-empty">Les échanges centralisés apparaîtront ici après connexion à Mon Univers.</div></div></div><div class="timeline" id="timeline"><div class="empty">L'historique des échanges apparaîtra ici.</div></div>
           </section>
 
           <aside class="glass panel">
@@ -522,5 +533,94 @@
     document.addEventListener("DOMContentLoaded",init);
   })();
   </script>
+
+<script type="module">
+(() => {
+  const PROJECT_URL = "https://lsvfgknxxbhpsgptfxwt.supabase.co";
+  const PUBLIC_KEY = "sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM";
+  const APP = "contact-intelligent";
+  const status = document.getElementById("nuageHistoryStatus");
+  const list = document.getElementById("nuageHistoryList");
+  if (!status || !list) return;
+  const say = (message, error=false) => { status.textContent=message; status.style.color=error?"#ff9aa5":"var(--muted)"; };
+  const esc = value => String(value ?? "").replace(/[&<>\"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#39;"}[c]));
+  let db=null, connected=false, centralContacts=[], lastKey="";
+  async function connect(){
+    const {createClient}=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    db=createClient(PROJECT_URL,PUBLIC_KEY,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    const parentOrigin="https://univers.rodolphetorrestirado.com";
+    if(window.parent!==window){
+      const nonce=crypto.randomUUID();
+      const session=await new Promise((resolve,reject)=>{
+        const timeout=setTimeout(()=>{window.removeEventListener("message",receive);reject(new Error("Session centrale non reçue."));},8000);
+        const receive=event=>{if(event.source!==window.parent||event.origin!==parentOrigin||event.data?.nonce!==nonce)return;clearTimeout(timeout);window.removeEventListener("message",receive);resolve(event.data.type==="MU_CENTRAL_APP_SESSION_RESPONSE"&&event.data.app===APP?event.data.session:null);};
+        window.addEventListener("message",receive);
+        window.parent.postMessage({type:"MU_CENTRAL_APP_SESSION_REQUEST",nonce,app:APP},parentOrigin);
+      });
+      if(!session?.access_token||!session?.refresh_token)throw new Error("Session Mon Univers indisponible.");
+      const applied=await db.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
+      if(applied.error)throw applied.error;
+    }
+    const user=await db.auth.getUser();
+    if(user.error||!user.data?.user)throw new Error("Ouvre Contact Intelligent depuis Mon Univers pour accéder aux données privées.");
+    connected=true;
+    await loadCentralContacts();
+    say("Connecté à Mon Univers · historique Mon Nuage actif.");
+    await syncSelected();
+  }
+  async function loadCentralContacts(){
+    const result=await db.functions.invoke("central-contacts",{body:{action:"list",include_archived:false,limit:1000,offset:0}});
+    if(result.error)throw result.error;
+    if(!result.data?.ok)throw new Error(result.data?.error||"Carnet central indisponible.");
+    centralContacts=Array.isArray(result.data.data)?result.data.data:[];
+  }
+  const normPhone=value=>String(value||"").replace(/[^+\\d]/g,"").replace(/^00/,"+");
+  const normMail=value=>String(value||"").trim().toLowerCase();
+  function matchContact(){
+    const email=normMail(document.getElementById("email")?.value);
+    const phone=normPhone(document.getElementById("phone")?.value);
+    if(!email&&!phone)return null;
+    return centralContacts.find(c=>{
+      const mails=[c.email,c.primary_email,c.email_personal,c.email_professional,...(Array.isArray(c.emails)?c.emails.map(x=>typeof x==="string"?x:x?.value):[])].map(normMail).filter(Boolean);
+      const phones=[c.phone,c.primary_phone,c.phone_personal,c.phone_professional,...(Array.isArray(c.phones)?c.phones.map(x=>typeof x==="string"?x:x?.value):[])].map(normPhone).filter(Boolean);
+      return (email&&mails.includes(email))||(phone&&phones.includes(phone));
+    })||null;
+  }
+  function dateLabel(value){const d=new Date(value);return Number.isNaN(d.getTime())?String(value||""):d.toLocaleString("fr-FR");}
+  function eventText(event){return event.body_text||event.text||event.content||event.transcript||event.preview||event.description||event.subject||"Échange reçu";}
+  function renderEvents(events){
+    if(!events.length){list.innerHTML='<div class="nuage-history-empty">Aucun échange centralisé trouvé pour ce contact.</div>';return;}
+    list.innerHTML=events.map(event=>{
+      const title=[event.channel,event.event_type,event.direction].filter(Boolean).join(" · ")||"Échange";
+      const attachments=Array.isArray(event.attachments)?event.attachments:(Array.isArray(event.metadata?.attachments)?event.metadata.attachments:[]);
+      const links=attachments.map(file=>{const url=file.url||file.signed_url||file.download_url;const name=file.name||file.file_name||"Pièce jointe";return url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(name)+'</a>':'';}).join("");
+      const transcript=event.transcript||event.metadata?.transcript||"";
+      return '<article class="nuage-history-item"><header><span>'+esc(title)+'</span><time>'+esc(dateLabel(event.occurred_at||event.created_at||event.date))+'</time></header><p>'+esc(event.subject?event.subject+"\\n":"")+esc(eventText(event))+'</p>'+(transcript&&transcript!==eventText(event)?'<p style="margin-top:7px;color:var(--muted)">Transcription : '+esc(transcript)+'</p>':"")+links+'</article>';
+    }).join("");
+  }
+  async function syncSelected(){
+    if(!connected)return;
+    const name=document.getElementById("profileName")?.textContent||"";
+    const email=normMail(document.getElementById("email")?.value),phone=normPhone(document.getElementById("phone")?.value);
+    const key=[name,email,phone].join("|");if(!email&&!phone){say("Ajoute un courriel ou un téléphone pour retrouver la fiche centrale.");list.innerHTML='<div class="nuage-history-empty">Aucune coordonnée ne permet encore de relier cette fiche à Mon Nuage.</div>';return;}
+    if(key===lastKey)return;lastKey=key;
+    try{
+      const contact=matchContact();
+      if(!contact?.id){say("Contact non retrouvé dans le carnet central.",true);list.innerHTML='<div class="nuage-history-empty">Cette fiche locale ne correspond à aucun contact central par courriel ou téléphone. Aucun historique séparé ne sera créé.</div>';return;}
+      say("Chargement de l’historique Mon Nuage…");
+      const result=await db.functions.invoke("communication-hub",{body:{action:"contact-timeline",contact_id:String(contact.id),app_slug:APP}});
+      if(result.error)throw result.error;
+      if(!result.data?.ok)throw new Error(result.data?.error||"Historique Mon Nuage indisponible.");
+      const events=Array.isArray(result.data.data)?result.data.data:[];
+      renderEvents(events);say("Synchronisé avec Mon Nuage · "+events.length+" échange(s).");
+    }catch(error){lastKey="";say("Synchronisation impossible : "+(error.message||error),true);list.innerHTML='<div class="nuage-history-empty">L’historique central n’a pas pu être chargé. Les données locales ne sont pas présentées comme synchronisées.</div>';}
+  }
+  const observer=new MutationObserver(()=>{lastKey="";syncSelected();});
+  observer.observe(document.getElementById("profileName"),{childList:true,subtree:true,characterData:true});
+  ["email","phone"].forEach(id=>document.getElementById(id)?.addEventListener("change",()=>{lastKey="";syncSelected();}));
+  connect().catch(error=>say(error.message||"Connexion Mon Univers indisponible.",true));
+  window.addEventListener("focus",()=>{lastKey="";syncSelected();});
+})();
+</script>
 </body>
 </html>
