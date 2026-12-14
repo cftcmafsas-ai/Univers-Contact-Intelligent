@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact Intelligent — Espace Relationnel Augmenté</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Exo:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --neon: #3fd8ff;
+  --neon-doux: rgba(63, 216, 255, 0.22);
+  --or: #e6b85c;
+  --or-clair: #ffe6a0;
+  --lin: #edf3fa;
+  --muted: #93accb;
+  --ok: #5be3a8;
+  --warn: #f5b956;
+  --bg-nuit: #040b18;
+  --verre: linear-gradient(160deg, rgba(19, 44, 78, 0.86), rgba(8, 20, 42, 0.94) 62%, rgba(5, 13, 28, 0.98));
+  --relief: inset 0 1px 0 rgba(191, 232, 255, 0.22), inset 0 -3px 6px rgba(0, 0, 0, 0.65), 0 8px 18px rgba(0, 0, 0, 0.55);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--lin);
+  font: 14px/1.45 "Outfit", sans-serif;
+  background:
+    radial-gradient(1px 1px at 25px 35px, #fff, transparent) 0 0 / 137px 113px,
+    radial-gradient(1px 1px at 95px 75px, #9fe8ff, transparent) 0 0 / 211px 173px,
+    radial-gradient(ellipse at 15% 15%, rgba(20, 96, 148, 0.35), transparent 52%),
+    radial-gradient(ellipse at 85% 80%, rgba(230, 184, 92, 0.14), transparent 50%),
+    var(--bg-nuit);
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4 {
+  font-family: "Cinzel", "Exo", serif;
+  font-weight: 700;
+  margin: 0;
+  background: linear-gradient(180deg, #fff6d6 0%, #f2c25b 50%, #b37b22 82%, #ffe08a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.9));
+  letter-spacing: 0.6px;
+}
+h1 { font-size: 19px; }
+h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 1px; }
+h3 { font-size: 17px; }
+h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+/* Barre supérieure */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 22px;
+  background: rgba(8, 20, 40, 0.86);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(230, 184, 92, 0.35);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65), 0 1px 14px rgba(63, 216, 255, 0.18);
+}
+
+.marque { display: flex; align-items: center; gap: 12px; }
+.badge-r {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-family: "Cinzel", serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--or-clair);
+  background: linear-gradient(145deg, #1d4273, #081529);
+  border: 1.5px solid var(--or);
+  box-shadow: 0 0 14px rgba(230, 184, 92, 0.35);
+}
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--neon);
+}
+.sous-titre { font-size: 12px; color: var(--muted); }
+
+.actions-haut { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+button, input, textarea, select {
+  font: inherit;
+  color: var(--lin);
+  background: linear-gradient(180deg, #1b3b66, #0b1c36);
+  border: 1px solid rgba(77, 134, 196, 0.55);
+  border-radius: 10px;
+  padding: 6px 12px;
+  box-shadow: var(--relief);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+input, textarea, select {
+  width: 100%;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.72);
+}
+select option { background: #091830; color: var(--lin); }
+button { cursor: pointer; }
+button:hover, :focus-visible {
+  border-color: var(--neon);
+  outline: none;
+  box-shadow: var(--relief), 0 0 14px rgba(63, 216, 255, 0.45);
+  transform: translateY(-1px);
+}
+button:active { transform: translateY(1px); }
+
+.btn-or {
+  background: linear-gradient(180deg, #f2c25b, #b37b22);
+  color: #07111f;
+  font-weight: 700;
+  border-color: #ffe6a0;
+  box-shadow: var(--relief), 0 0 14px rgba(230, 184, 92, 0.45);
+}
+.btn-cyan {
+  background: linear-gradient(180deg, #4cd8ff, #116fa8);
+  color: #031120;
+  font-weight: 700;
+  border-color: #a4f0ff;
+}
+.btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 8px; }
+.onglet.on {
+  background: linear-gradient(180deg, #4cd8ff, #116fa8);
+  color: #031120;
+  font-weight: 700;
+  border-color: #a4f0ff;
+}
+
+/* Conteneur principal */
+.conteneur {
+  max-width: 1420px;
+  margin: 16px auto;
+  padding: 0 14px 44px;
+}
+
+/* Bandeau vivant & Compteurs */
+.bandeau {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.carte-verre {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  padding: 16px 18px;
+  background:
+    var(--verre) padding-box,
+    linear-gradient(135deg, #ffe6a0, #8a6424 25%, #3fd8ff 50%, #8a6424 75%, #ffe6a0) border-box;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.75), 0 0 24px rgba(63, 216, 255, 0.16), inset 0 0 40px rgba(63, 216, 255, 0.08);
+}
+
+.hero-titre { font-size: 21px; margin: 4px 0 6px; }
+.hero-texte { margin: 0 0 12px; color: var(--muted); font-size: 13px; max-width: 68ch; }
+
+.zone-import {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(6, 16, 33, 0.75);
+  border: 1px dashed rgba(63, 216, 255, 0.45);
+}
+.zone-import.dragover {
+  border-color: var(--or);
+  background: rgba(230, 184, 92, 0.12);
+  box-shadow: 0 0 18px rgba(230, 184, 92, 0.35);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  height: 100%;
+}
+.kpi {
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(7, 18, 36, 0.86);
+  border: 1px solid rgba(63, 216, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--relief);
+}
+.kpi.vip { border-color: rgba(230, 184, 92, 0.55); }
+.kpi.relance { border-color: rgba(91, 227, 168, 0.45); }
+.kpi-label { font-size: 11px; color: var(--muted); }
+.kpi-val {
+  font-family: "Exo", sans-serif;
+  font-size: 25px;
+  font-weight: 700;
+  color: var(--neon);
+  margin-top: 6px;
+}
+.kpi.vip .kpi-val { color: var(--or-clair); }
+.kpi.relance .kpi-val { color: var(--ok); }
+
+/* Barre Traducteur & Recherche Intelligente */
+.barre-outils-ia {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.traducteur-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.resultat-trad {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(6, 16, 33, 0.8);
+  border: 1px solid rgba(230, 184, 92, 0.35);
+  font-size: 13px;
+  min-height: 38px;
+}
+
+/* Grille 2 colonnes : Répertoire + Fiche relationnelle */
+.espace-grid {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.rep-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.rep-controls { display: grid; gap: 8px; margin-bottom: 12px; }
+.filtres-canaux { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.liste-contacts {
+  display: grid;
+  gap: 8px;
+  max-height: 620px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.contact-item {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(8, 21, 43, 0.85);
+  border: 1px solid rgba(63, 216, 255, 0.25);
+}
+.contact-item.actif {
+  border-color: var(--or);
+  background: linear-gradient(160deg, rgba(58, 45, 20, 0.75), rgba(10, 22, 42, 0.95));
+  box-shadow: 0 0 16px rgba(230, 184, 92, 0.35);
+}
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: var(--or-clair);
+  background: radial-gradient(circle at 30% 30%, #25578a, #081529);
+  border: 1.5px solid rgba(63, 216, 255, 0.55);
+  overflow: hidden;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.contact-nom { font-weight: 700; font-size: 14px; color: var(--lin); }
+.contact-meta { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.etoile { color: var(--or); font-size: 15px; }
+
+/* Fiche relationnelle */
+.fiche-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(63, 216, 255, 0.25);
+}
+.fiche-identite { display: flex; align-items: center; gap: 14px; }
+.avatar-lg {
+  width: 60px;
+  height: 60px;
+  font-size: 20px;
+  border-color: var(--or);
+  box-shadow: 0 0 16px rgba(63, 216, 255, 0.35);
+}
+.coords { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; }
+.puce {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(11, 29, 56, 0.9);
+  border: 1px solid rgba(63, 216, 255, 0.35);
+  color: var(--lin);
+}
+.puce.or { border-color: rgba(230, 184, 92, 0.55); color: var(--or-clair); }
+.puce.vert { border-color: rgba(91, 227, 168, 0.55); color: var(--ok); }
+
+.panneau-ia-fiche {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  background: linear-gradient(95deg, rgba(63, 216, 255, 0.12), rgba(230, 184, 92, 0.12));
+  border: 1px solid rgba(230, 184, 92, 0.42);
+}
+.panneau-ia-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.relance-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(7, 18, 36, 0.78);
+  border: 1px solid rgba(63, 216, 255, 0.28);
+  font-size: 12.5px;
+}
+.relance-box input[type="date"] { width: auto; min-width: 150px; }
+.relance-box input[type="text"] { flex: 1; min-width: 180px; }
+
+/* Formulaire ajout rapide d'échange */
+.ajout-echange {
+  display: grid;
+  grid-template-columns: 155px 1fr auto auto;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+.options-echange {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.options-echange input[type="file"] { width: auto; max-width: 240px; padding: 4px 8px; font-size: 11.5px; }
+
+/* Chronologie unifiée */
+.flux-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.flux-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.chronologie { display: grid; gap: 10px; }
+.echange {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(7, 18, 36, 0.86);
+  border: 1px solid rgba(63, 216, 255, 0.24);
+  box-shadow: var(--relief);
+}
+.echange-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+.type-badge {
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(63, 216, 255, 0.15);
+  color: var(--neon);
+  border: 1px solid rgba(63, 216, 255, 0.4);
+}
+.type-badge.appel { background: rgba(230, 184, 92, 0.16); color: var(--or-clair); border-color: rgba(230, 184, 92, 0.45); }
+.echange-texte { margin: 0; font-size: 13.5px; white-space: pre-line; }
+.trad-bloc {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(230, 184, 92, 0.08);
+  border-left: 2.5px solid var(--or);
+  font-size: 12.5px;
+  color: var(--or-clair);
+}
+.pj {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: var(--or-clair);
+  background: rgba(230, 184, 92, 0.1);
+  border: 1px dashed rgba(230, 184, 92, 0.5);
+}
+.apercu-img {
+  margin-top: 8px;
+  max-height: 150px;
+  border-radius: 10px;
+  border: 1px solid rgba(63, 216, 255, 0.35);
+  display: block;
+}
+
+.vide {
+  text-align: center;
+  padding: 34px 18px;
+  color: var(--muted);
+  border: 1px dashed rgba(63, 216, 255, 0.3);
+  border-radius: 16px;
+}
+
+/* Modale nouveau contact */
+dialog {
+  border: 2px solid var(--or);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #132c52, #071326);
+  color: var(--lin);
+  padding: 20px;
+  max-width: 460px;
+  width: 92vw;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 28px rgba(63, 216, 255, 0.35);
+}
+dialog::backdrop { background: rgba(2, 6, 16, 0.78); backdrop-filter: blur(4px); }
+.champ { margin-bottom: 10px; }
+.champ label { display: block; font-size: 12px; color: var(--or-clair); margin-bottom: 4px; }
+
+#toast {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(8, 22, 46, 0.95);
+  border: 1px solid var(--or);
+  color: var(--or-clair);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  font-size: 12.5px;
+  display: none;
+}
+
+@media (max-width: 1020px) {
+  .bandeau, .barre-outils-ia, .espace-grid { grid-template-columns: 1fr; }
+  .ajout-echange { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .kpis, .traducteur-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marque">
+    <div class="badge-r">R</div>
+    <div>
+      <div class="eyebrow">Votre espace relationnel augmenté</div>
+      <h1>Contact Intelligent</h1>
+      <div class="sous-titre">Contacts universels, échanges multilingues, relances et mémoire vivante.</div>
+    </div>
+  </div>
+  <div class="actions-haut">
+    <button id="btnExporterVcf" class="btn-sm">⬇ Export .vcf</button>
+    <button id="btnExporterCsv" class="btn-sm">⬇ Export .csv</button>
+    <button id="btnDemo" class="btn-sm">Charger démo</button>
+    <button id="btnEffacer" class="btn-sm">Réinitialiser</button>
+    <a href="index.html" style="text-decoration:none"><button type="button" class="btn-sm">Calendrier / Univers</button></a>
+  </div>
+</header>
+
+<main class="conteneur">
+  <!-- Bandeau d'import universel (iPhone, Mac, PC, Android) + KPIs -->
+  <section class="bandeau">
+    <div class="carte-verre">
+      <div class="eyebrow">Répertoire vivant &amp; import multi-appareils</div>
+      <h2 class="hero-titre">Chaque relation a son histoire, dans toutes les langues.</h2>
+      <p class="hero-texte">
+        Importez vos contacts depuis un <b>iPhone</b>, un <b>Mac</b>, un <b>PC</b> ou un <b>téléphone Android</b>
+        (fichiers <b>.vcf / vCard</b>, <b>.csv</b> ou <b>.json</b>), centralisez SMS, courriels, appels/audio, photos et fichiers,
+        et traduisez instantanément vos échanges.
+      </p>
+
+      <div class="zone-import" id="zoneImport">
+        <label class="btn-cyan btn-sm" style="margin:0;cursor:pointer">
+          📥 Importer fichier contacts (.vcf, .csv, .json)
+          <input id="inputFichierContacts" type="file" accept=".vcf,.vcard,.csv,.json,text/vcard,text/csv,application/json" multiple hidden>
+        </label>
+        <span style="font-size:12px;color:var(--muted)">ou glissez-déposez un export iPhone / Mac / Android ici</span>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <span class="kpi-label">Contacts enregistrés</span>
+        <span class="kpi-val" id="kpiContacts">0</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Échanges consignés</span>
+        <span class="kpi-val" id="kpiEchanges">0</span>
+      </div>
+      <div class="kpi vip">
+        <span class="kpi-label">Favoris</span>
+        <span class="kpi-val" id="kpiFavoris">0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Traducteur universel & Recherche intelligente -->
+  <section class="barre-outils-ia">
+    <div class="carte-verre">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h4>🌐 Traducteur multilingue instantané</h4>
+        <span class="puce or" id="langueDetectee">Langue : auto</span>
+      </div>
+      <div class="traducteur-grid">
+        <input id="tradSource" placeholder="Texte à traduire (ex : Bonjour, on confirme demain à 10h ?)">
+        <button id="btnTraduire" class="btn-or btn-sm">Traduire ➔</button>
+        <select id="tradLangue" aria-label="Langue cible">
+          <option value="en">🇬🇧 Anglais</option>
+          <option value="es">🇪🇸 Espagnol</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="ar">🇸🇦 Arabe</option>
+          <option value="it">🇮🇹 Italien</option>
+          <option value="de">🇩🇪 Allemand</option>
+          <option value="pt">🇵🇹 Portugais</option>
+          <option value="ja">🇯🇵 Japonais</option>
+          <option value="zh">🇨🇳 Chinois</option>
+          <option value="ru">🇷🇺 Russe</option>
+          <option value="nl">🇳🇱 Néerlandais</option>
+          <option value="ko">🇰🇷 Coréen</option>
+          <option value="hi">🇮🇳 Hindi</option>
+          <option value="tr">🇹🇷 Turc</option>
+          <option value="pl">🇵🇱 Polonais</option>
+          <option value="sv">🇸🇪 Suédois</option>
+        </select>
+      </div>
+      <div class="resultat-trad" id="tradResultat">
+        <span style="color:var(--muted)">La traduction apparaîtra ici, et vous pourrez l’injecter dans la fiche du contact actif.</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button id="btnInjecterTrad" class="btn-sm">＋ Ajouter la traduction à l’échange</button>
+        <button id="btnCopierTrad" class="btn-sm">Copier</button>
+      </div>
+    </div>
+
+    <div class="carte-verre">
+      <h4>⚡ Radar relationnel &amp; relances actives</h4>
+      <div id="radarRelances" style="margin-top:10px;display:grid;gap:8px;font-size:12.5px"></div>
+    </div>
+  </section>
+
+  <!-- Grille 2 colonnes : Répertoire + Fiche relationnelle -->
+  <section class="espace-grid">
+    <aside class="carte-verre">
+      <div class="rep-top">
+        <h2>Répertoire</h2>
+        <span class="puce" id="nbResultats">0 résultat</span>
+      </div>
+
+      <div class="rep-controls">
+        <button id="btnNouveau" class="btn-or">+ Nouveau contact</button>
+        <input id="recherche" type="search" placeholder="Recherche intelligente : nom, tél, mail, tag, échange…">
+        <div class="filtres-canaux" id="filtresRep">
+          <button class="onglet on" data-filtre="tous">Tous</button>
+          <button class="onglet" data-filtre="favoris">Favoris</button>
+          <button class="onglet" data-filtre="relances">À relancer</button>
+          <button class="onglet" data-filtre="media">Fichiers &amp; photos</button>
+        </div>
+      </div>
+
+      <div class="liste-contacts" id="listeContacts"></div>
+    </aside>
+
+    <section class="carte-verre" id="ficheZone">
+      <div class="vide" id="etatVide">
+        <h3>Sélectionnez ou importez un contact</h3>
+        <p>Sa fiche, ses relances, sa synthèse IA et l’historique complet de vos échanges apparaîtront ici.</p>
+      </div>
+      <div id="ficheActive" style="display:none"></div>
+    </section>
+  </section>
+</main>
+
+<dialog id="modaleContact">
+  <h2 style="margin-bottom:12px">Nouveau contact</h2>
+  <form id="formContact">
+    <div class="champ">
+      <label for="cNom">Nom complet *</label>
+      <input id="cNom" required placeholder="Ex : Sofia Benali">
+    </div>
+    <div class="champ">
+      <label for="cRole">Rôle / Société / Origine</label>
+      <input id="cRole" placeholder="Ex : Studio Médias / iPhone">
+    </div>
+    <div class="champ">
+      <label for="cTel">Téléphone</label>
+      <input id="cTel" placeholder="+33 6 12 34 56 78">
+    </div>
+    <div class="champ">
+      <label for="cMail">Courriel</label>
+      <input id="cMail" type="email" placeholder="sofia@exemple.fr">
+    </div>
+    <div class="champ">
+      <label for="cLang">Langue préférée du contact</label>
+      <select id="cLang">
+        <option value="fr">🇫🇷 Français</option>
+        <option value="en">🇬🇧 Anglais</option>
+        <option value="es">🇪🇸 Espagnol</option>
+        <option value="ar">🇸🇦 Arabe</option>
+        <option value="it">🇮🇹 Italien</option>
+        <option value="de">🇩🇪 Allemand</option>
+        <option value="pt">🇵🇹 Portugais</option>
+      </select>
+    </div>
+    <div class="champ">
+      <label for="cTags">Tags (séparés par des virgules)</label>
+      <input id="cTags" placeholder="Ex : VIP, projet, audio, international
