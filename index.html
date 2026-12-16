@@ -1,12 +1,626 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#071426">
-<title>Adresse retirée</title>
-<style>html,body{min-height:100%;margin:0}body{display:grid;place-items:center;background:#071426;color:#e8e2d3;font:16px system-ui,sans-serif;text-align:center}main{padding:32px}h1{font-size:clamp(24px,4vw,36px);font-weight:500}p{color:#aebdca}</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07121e">
+  <meta name="description" content="Contact Intelligent — répertoire relationnel, échanges, fichiers et relances.">
+  <title>Contact Intelligent</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07121e;
+      --panel: rgba(13, 30, 45, .78);
+      --panel-2: rgba(18, 42, 59, .72);
+      --line: rgba(63, 216, 255, .24);
+      --cyan: #3fd8ff;
+      --cyan-soft: #a4efff;
+      --gold: #e6b85c;
+      --gold-light: #ffe6a0;
+      --text: #edf8ff;
+      --muted: #9ab0bf;
+      --danger: #ff8290;
+      --ok: #8ce7c1;
+      --shadow: 0 18px 55px rgba(0,0,0,.38);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(26,126,166,.23), transparent 38%),
+        radial-gradient(ellipse at 90% 15%, rgba(174,132,52,.13), transparent 32%),
+        linear-gradient(145deg, #06101a 0%, #0a1a28 48%, #07111c 100%);
+      background-attachment: fixed;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { width: min(1540px, 100%); margin: 0 auto; padding: 26px clamp(14px, 3vw, 38px) 42px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:14px; min-width:0; }
+    .brand-mark {
+      width:48px; height:48px; flex:0 0 48px; display:grid; place-items:center; border-radius:15px;
+      color:var(--cyan); font-size:23px; border:1px solid rgba(63,216,255,.55);
+      background:linear-gradient(145deg,rgba(63,216,255,.17),rgba(230,184,92,.08));
+      box-shadow:0 0 28px rgba(63,216,255,.16), inset 0 0 18px rgba(63,216,255,.08);
+    }
+    h1 { margin:0; font-size:clamp(1.35rem,3vw,2rem); letter-spacing:.02em; }
+    .subtitle { color:var(--muted); margin:4px 0 0; font-size:.9rem; }
+    .top-actions { display:flex; flex-wrap:wrap; gap:9px; justify-content:flex-end; }
+    .btn, .icon-btn {
+      color:var(--text); border:1px solid rgba(63,216,255,.34); border-radius:12px;
+      padding:10px 14px; background:linear-gradient(145deg,rgba(27,61,79,.78),rgba(13,29,43,.9));
+      box-shadow:inset 0 1px rgba(255,255,255,.06); transition:.18s ease;
+    }
+    .btn:hover, .icon-btn:hover { border-color:var(--cyan); box-shadow:0 0 18px rgba(63,216,255,.16); transform:translateY(-1px); }
+    .btn.gold { border-color:rgba(230,184,92,.55); color:var(--gold-light); }
+    .btn.danger { border-color:rgba(255,130,144,.4); color:#ffb4bc; }
+    .btn.small { padding:7px 10px; font-size:.84rem; }
+    .layout { display:grid; grid-template-columns:minmax(285px,350px) minmax(0,1fr); gap:18px; align-items:start; }
+    .glass {
+      background:linear-gradient(145deg,rgba(18,42,59,.82),rgba(8,22,34,.82));
+      border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow);
+      backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    }
+    .sidebar { padding:17px; position:sticky; top:14px; }
+    .section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 13px; }
+    h2 { font-size:1.04rem; margin:0; font-weight:700; }
+    h3 { font-size:.96rem; margin:0 0 12px; }
+    .count { color:var(--cyan-soft); font-size:.8rem; }
+    .search-wrap { position:relative; margin-bottom:12px; }
+    .search-wrap input { padding-left:37px; }
+    .search-icon { position:absolute; left:13px; top:10px; color:var(--cyan); }
+    input, select, textarea {
+      width:100%; min-width:0; color:var(--text); background:rgba(3,14,24,.62);
+      border:1px solid rgba(133,180,201,.23); border-radius:11px; padding:10px 12px; outline:none;
+    }
+    input:focus, select:focus, textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(63,216,255,.09); }
+    input::placeholder, textarea::placeholder { color:#718b9b; }
+    select option { background:#102333; }
+    .filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:13px; }
+    .filter {
+      border:1px solid rgba(133,180,201,.2); background:rgba(5,18,29,.55); color:var(--muted);
+      padding:7px 9px; border-radius:999px; font-size:.77rem;
+    }
+    .filter.active { color:var(--cyan-soft); border-color:rgba(63,216,255,.65); background:rgba(63,216,255,.1); }
+    .contact-list { display:flex; flex-direction:column; gap:7px; max-height:calc(100vh - 315px); overflow:auto; padding-right:3px; }
+    .contact-card {
+      display:flex; align-items:center; gap:11px; width:100%; text-align:left; padding:10px;
+      border:1px solid transparent; border-radius:13px; background:rgba(4,17,28,.38); color:var(--text);
+    }
+    .contact-card:hover { background:rgba(63,216,255,.07); border-color:rgba(63,216,255,.2); }
+    .contact-card.active { background:linear-gradient(100deg,rgba(63,216,255,.13),rgba(230,184,92,.05)); border-color:rgba(63,216,255,.55); }
+    .avatar { width:40px; height:40px; flex:0 0 40px; border-radius:13px; display:grid; place-items:center; color:var(--cyan-soft); font-weight:800; background:linear-gradient(145deg,rgba(63,216,255,.2),rgba(230,184,92,.13)); border:1px solid rgba(63,216,255,.28); }
+    .contact-main { min-width:0; flex:1; }
+    .contact-name { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .contact-sub { color:var(--muted); font-size:.78rem; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .star { color:var(--gold); }
+    .empty { color:var(--muted); text-align:center; padding:28px 12px; font-size:.9rem; }
+    .main-column { min-width:0; display:flex; flex-direction:column; gap:16px; }
+    .profile { padding:20px; }
+    .profile-head { display:flex; justify-content:space-between; gap:18px; align-items:flex-start; margin-bottom:18px; }
+    .identity { display:flex; gap:14px; align-items:center; min-width:0; }
+    .avatar.large { width:58px; height:58px; flex-basis:58px; font-size:1.15rem; border-radius:17px; }
+    .identity h2 { font-size:1.28rem; margin-bottom:4px; }
+    .identity p { margin:0; color:var(--muted); font-size:.88rem; }
+    .profile-actions { display:flex; gap:7px; flex-wrap:wrap; justify-content:flex-end; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    .field label { display:block; font-size:.76rem; color:var(--muted); margin:0 0 6px 2px; }
+    .field.full { grid-column:1/-1; }
+    textarea { min-height:78px; resize:vertical; }
+    .lower-grid { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(260px,.8fr); gap:16px; }
+    .panel { padding:18px; min-width:0; }
+    .panel-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
+    .timeline { display:flex; flex-direction:column; gap:10px; max-height:520px; overflow:auto; }
+    .event { border:1px solid rgba(133,180,201,.16); background:rgba(3,15,25,.43); border-radius:13px; padding:12px; }
+    .event-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:7px; }
+    .event-type { color:var(--cyan-soft); font-size:.82rem; font-weight:700; }
+    .event-date { color:var(--muted); font-size:.74rem; }
+    .event p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.5; font-size:.9rem; }
+    .event-tools { display:flex; justify-content:flex-end; margin-top:8px; }
+    .relance-card { padding:12px; border:1px solid rgba(230,184,92,.27); background:rgba(230,184,92,.06); border-radius:13px; margin-bottom:9px; }
+    .relance-card strong { color:var(--gold-light); display:block; }
+    .relance-card span { display:block; color:var(--muted); font-size:.8rem; margin-top:4px; }
+    .translator { margin-top:16px; border-top:1px solid rgba(133,180,201,.16); padding-top:15px; }
+    .translator-controls { display:grid; grid-template-columns:1fr 1fr auto; gap:8px; }
+    .translator textarea { margin-top:8px; min-height:75px; }
+    .translator-result { margin-top:8px; padding:10px 12px; border-radius:10px; background:rgba(63,216,255,.07); border:1px solid rgba(63,216,255,.18); min-height:42px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.88rem; }
+    .drop-zone { border:1px dashed rgba(63,216,255,.42); border-radius:13px; padding:12px; text-align:center; color:var(--muted); font-size:.8rem; margin-top:12px; transition:.2s; }
+    .drop-zone.drag { background:rgba(63,216,255,.1); border-color:var(--cyan); color:var(--cyan-soft); }
+    .toolbar { display:flex; flex-wrap:wrap; gap:7px; }
+    .status { min-height:20px; color:var(--ok); font-size:.82rem; margin-top:9px; }
+    .status.error { color:var(--danger); }
+    .muted { color:var(--muted); }
+    .hidden { display:none !important; }
+    .radar-empty { color:var(--muted); font-size:.86rem; padding:8px 0; }
+    .footer-note { color:#6f8999; text-align:center; font-size:.75rem; margin-top:18px; }
+    @media (max-width:980px) {
+      .layout { grid-template-columns:1fr; }
+      .sidebar { position:static; }
+      .contact-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-height:300px; }
+      .lower-grid { grid-template-columns:1fr; }
+    }
+    @media (max-width:600px) {
+      .app-shell { padding:16px 11px 28px; }
+      .topbar { align-items:flex-start; flex-direction:column; }
+      .top-actions { justify-content:flex-start; }
+      .contact-list { grid-template-columns:1fr; }
+      .profile-head { flex-direction:column; }
+      .profile-actions { justify-content:flex-start; }
+      .form-grid { grid-template-columns:1fr; }
+      .field.full { grid-column:auto; }
+      .translator-controls { grid-template-columns:1fr 1fr; }
+      .translator-controls button { grid-column:1/-1; }
+    }
+  
+    .nuage-history{margin:0 0 14px;padding:13px;border:1px solid rgba(230,184,92,.3);border-radius:13px;background:rgba(230,184,92,.055)}
+    .nuage-history-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+    .nuage-history-head strong{color:var(--gold-light);font-size:.88rem}
+    .nuage-history-status{font-size:.76rem;color:var(--muted)}
+    .nuage-history-list{display:grid;gap:8px;max-height:380px;overflow:auto}
+    .nuage-history-item{padding:10px;border:1px solid rgba(133,180,201,.16);border-radius:10px;background:rgba(3,15,25,.35)}
+    .nuage-history-item header{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:.78rem;color:var(--cyan-soft)}
+    .nuage-history-item p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.45}
+    .nuage-history-item a{display:inline-block;margin:7px 8px 0 0;color:var(--gold-light);font-size:.78rem}
+    .nuage-history-empty{color:var(--muted);font-size:.82rem;padding:8px 0}
+  </style>
 </head>
-<body><main><h1>Cette adresse a été retirée.</h1><p>La page n’est plus disponible.</p></main></body>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✧</div>
+        <div><h1>Contact Intelligent</h1><p class="subtitle">Votre répertoire relationnel, unifié et vivant</p></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn gold" id="demoBtn">Charger démo</button>
+        <button class="btn" id="importBtn">Importer</button>
+        <button class="btn" id="exportVcfBtn">Exporter .vcf</button>
+        <button class="btn" id="exportCsvBtn">Exporter .csv</button>
+        <button class="btn danger" id="resetBtn">Réinitialiser</button>
+        <input id="fileInput" type="file" accept=".vcf,.vcard,.csv,.json,text/vcard,text/csv,application/json" multiple hidden>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="glass sidebar">
+        <div class="section-heading"><h2>Répertoire</h2><span class="count" id="contactCount">0 contact</span></div>
+        <div class="search-wrap"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Rechercher un contact…"></div>
+        <div class="filters" id="filters">
+          <button class="filter active" data-filter="all">Tous</button>
+          <button class="filter" data-filter="favorites">Favoris</button>
+          <button class="filter" data-filter="followup">À relancer</button>
+          <button class="filter" data-filter="files">Fichiers & photos</button>
+        </div>
+        <div class="contact-list" id="contactList"></div>
+        <div class="drop-zone" id="dropZone">Déposez ici vos fichiers .vcf, .csv ou .json pour les importer</div>
+        <div class="status" id="importStatus" role="status" aria-live="polite"></div>
+      </aside>
+
+      <main class="main-column">
+        <section class="glass profile">
+          <div class="profile-head">
+            <div class="identity">
+              <div class="avatar large" id="profileAvatar">?</div>
+              <div><h2 id="profileName">Aucun contact sélectionné</h2><p id="profileMeta">Choisissez un contact ou créez une fiche.</p></div>
+            </div>
+            <div class="profile-actions">
+              <button class="btn small gold" id="favoriteBtn" disabled>☆ Favori</button>
+              <button class="btn small" id="newContactBtn">＋ Nouveau contact</button>
+              <button class="btn small" id="deleteContactBtn" disabled>Supprimer</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="firstName">Prénom</label><input id="firstName" placeholder="Prénom" disabled></div>
+            <div class="field"><label for="lastName">Nom</label><input id="lastName" placeholder="Nom" disabled></div>
+            <div class="field"><label for="company">Organisation</label><input id="company" placeholder="Entreprise" disabled></div>
+            <div class="field"><label for="role">Fonction</label><input id="role" placeholder="Fonction" disabled></div>
+            <div class="field"><label for="email">Courriel</label><input id="email" type="email" placeholder="adresse@exemple.fr" disabled></div>
+            <div class="field"><label for="phone">Téléphone</label><input id="phone" type="tel" placeholder="+33…" disabled></div>
+            <div class="field"><label for="address">Adresse</label><input id="address" placeholder="Adresse postale" disabled></div>
+            <div class="field"><label for="website">Site web</label><input id="website" placeholder="https://" disabled></div>
+            <div class="field full"><label for="notes">Notes relationnelles</label><textarea id="notes" placeholder="Contexte, préférences, informations utiles…" disabled></textarea></div>
+          </div>
+          <div class="translator">
+            <div class="panel-head"><h3>Traducteur multilingue instantané</h3><span class="muted" style="font-size:.76rem">Traduire un texte ou un échange</span></div>
+            <div class="translator-controls">
+              <select id="targetLanguage" aria-label="Langue cible">
+                <option value="fr">Français</option><option value="en">Anglais</option><option value="es">Espagnol</option><option value="ar">Arabe</option><option value="it">Italien</option><option value="de">Allemand</option><option value="pt">Portugais</option><option value="ja">Japonais</option><option value="zh">Chinois</option><option value="ru">Russe</option><option value="nl">Néerlandais</option><option value="pl">Polonais</option><option value="tr">Turc</option><option value="uk">Ukrainien</option><option value="el">Grec</option><option value="hi">Hindi</option><option value="ko">Coréen</option><option value="sv">Suédois</option><option value="ro">Roumain</option><option value="he">Hébreu</option>
+              </select>
+              <select id="translateScope" aria-label="Contenu à traduire"><option value="text">Texte saisi</option><option value="exchanges">Derniers échanges</option></select>
+              <button class="btn small" id="translateBtn">Traduire</button>
+            </div>
+            <textarea id="translateInput" placeholder="Saisissez un message à traduire…"></textarea>
+            <div class="translator-result" id="translationResult" aria-live="polite">La traduction apparaîtra ici.</div>
+            <div class="toolbar" style="margin-top:8px">
+              <button class="btn small" id="injectTranslationBtn" disabled>Insérer dans les notes du contact</button>
+              <button class="btn small" id="addTranslationEventBtn" disabled>Ajouter comme échange</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="lower-grid">
+          <section class="glass panel">
+            <div class="panel-head"><h2>Historique relationnel</h2><button class="btn small" id="addEventBtn" disabled>＋ Ajouter un échange</button></div>
+            <div class="form-grid" style="margin-bottom:13px">
+              <div class="field"><label for="eventType">Type d'échange</label><select id="eventType" disabled><option>SMS</option><option>Courriel</option><option>Appel</option><option>Audio</option><option>Fichier</option><option>Photo</option><option>Note</option></select></div>
+              <div class="field"><label for="eventDate">Date</label><input id="eventDate" type="datetime-local" disabled></div>
+              <div class="field full"><label for="eventText">Contenu / description</label><textarea id="eventText" placeholder="Résumé de l'échange, lien ou nom du fichier…" disabled></textarea></div>
+              <div class="field full"><button class="btn small" id="saveEventBtn" disabled>Enregistrer l'échange</button></div>
+            </div>
+            <div class="nuage-history" id="nuageHistory"><div class="nuage-history-head"><strong>Historique synchronisé avec Mon Nuage</strong><span class="nuage-history-status" id="nuageHistoryStatus">En attente de la session Mon Univers</span></div><div class="nuage-history-list" id="nuageHistoryList"><div class="nuage-history-empty">Les échanges centralisés apparaîtront ici après connexion à Mon Univers.</div></div></div><div class="timeline" id="timeline"><div class="empty">L'historique des échanges apparaîtra ici.</div></div>
+          </section>
+
+          <aside class="glass panel">
+            <div class="panel-head"><h2>Radar des relances</h2><span class="count" id="followupCount">0 active</span></div>
+            <div id="followupRadar"><div class="radar-empty">Aucune relance programmée.</div></div>
+            <div style="border-top:1px solid rgba(133,180,201,.16);margin:15px 0;padding-top:14px">
+              <h3>Programmer une relance</h3>
+              <div class="field" style="margin-bottom:9px"><label for="followupDate">Date de relance</label><input id="followupDate" type="date" disabled></div>
+              <div class="field" style="margin-bottom:10px"><label for="followupNote">Note / objectif</label><textarea id="followupNote" placeholder="Pourquoi et pour quoi relancer ?" disabled></textarea></div>
+              <div class="toolbar"><button class="btn small gold" id="saveFollowupBtn" disabled>Enregistrer la relance</button><button class="btn small" id="exportIcsBtn">Exporter .ics</button></div>
+            </div>
+            <div class="status" id="appStatus" role="status" aria-live="polite"></div>
+          </aside>
+        </div>
+      </main>
+    </div>
+    <p class="footer-note">Les données de démonstration et les fiches sont enregistrées localement dans ce navigateur. Pensez à exporter régulièrement vos contacts.</p>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+    const STORAGE_KEY = "contact-intelligent-v1";
+    const $ = id => document.getElementById(id);
+    const fields = ["firstName","lastName","company","role","email","phone","address","website","notes"];
+    let contacts = [];
+    let activeId = null;
+    let activeFilter = "all";
+    let lastTranslation = "";
+
+    const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "c-" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    const fullName = c => [c.firstName,c.lastName].filter(Boolean).join(" ").trim() || c.company || "Contact sans nom";
+    const initials = c => fullName(c).split(/\s+/).slice(0,2).map(s => s[0] || "").join("").toUpperCase() || "?";
+    const localDate = value => { if (!value) return ""; const d = new Date(value); return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString("fr-FR"); };
+    const dateInputValue = () => { const d = new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); };
+    const selected = () => contacts.find(c => c.id === activeId) || null;
+    const setStatus = (message, error=false, target="appStatus") => { const el=$(target); el.textContent=message; el.classList.toggle("error",error); };
+    function normalizeContact(raw={}) {
+      return {
+        id: raw.id || uid(), firstName: raw.firstName || raw.first_name || raw.givenName || "",
+        lastName: raw.lastName || raw.last_name || raw.familyName || "",
+        company: raw.company || raw.organization || "", role: raw.role || raw.title || "",
+        email: raw.email || (Array.isArray(raw.emails) ? raw.emails[0] : "") || "",
+        phone: raw.phone || (Array.isArray(raw.phones) ? raw.phones[0] : "") || "",
+        address: raw.address || "", website: raw.website || raw.url || "", notes: raw.notes || raw.note || "",
+        favorite: Boolean(raw.favorite), followupDate: raw.followupDate || raw.followup_date || "",
+        followupNote: raw.followupNote || raw.followup_note || "",
+        events: Array.isArray(raw.events) ? raw.events.map(e => ({id:e.id||uid(),type:e.type||"Note",date:e.date||new Date().toISOString(),text:e.text||e.content||""})) : [],
+        files: Array.isArray(raw.files) ? raw.files : []
+      };
+    }
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts)); setStatus("Enregistré sur cet appareil."); }
+      catch (err) { setStatus("Enregistrement impossible : espace local indisponible.", true); console.error(err); }
+    }
+    function load() {
+      try {
+        const raw=localStorage.getItem(STORAGE_KEY);
+        contacts=raw ? JSON.parse(raw).map(normalizeContact) : [];
+        if (!Array.isArray(contacts)) contacts=[];
+      } catch(err) { contacts=[]; console.error("Chargement localStorage :",err); setStatus("Les données locales sont illisibles. Vous pouvez importer une sauvegarde.",true); }
+    }
+    function renderList() {
+      const q=$("searchInput").value.trim().toLocaleLowerCase("fr");
+      const list=contacts.filter(c=>{
+        const text=[fullName(c),c.company,c.email,c.phone,c.notes].join(" ").toLocaleLowerCase("fr");
+        if(q && !text.includes(q)) return false;
+        if(activeFilter==="favorites" && !c.favorite) return false;
+        if(activeFilter==="followup" && !c.followupDate) return false;
+        if(activeFilter==="files" && !(c.files.length || c.events.some(e=>["Fichier","Photo"].includes(e.type)))) return false;
+        return true;
+      });
+      $("contactCount").textContent=contacts.length+" contact"+(contacts.length>1?"s":"");
+      $("contactList").innerHTML=list.length ? list.map(c=>`
+        <button class="contact-card ${c.id===activeId?"active":""}" data-id="${escapeHtml(c.id)}">
+          <span class="avatar">${escapeHtml(initials(c))}</span>
+          <span class="contact-main"><span class="contact-name">${escapeHtml(fullName(c))} ${c.favorite?'<span class="star">★</span>':""}</span><span class="contact-sub">${escapeHtml(c.company || c.email || c.phone || "Aucune coordonnée")}</span></span>
+        </button>`).join("") : '<div class="empty">Aucun contact dans cette vue.</div>';
+      $("contactList").querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>selectContact(b.dataset.id)));
+    }
+    function enableProfile(enabled) {
+      [...fields,"favoriteBtn","deleteContactBtn","addEventBtn","eventType","eventDate","eventText","saveEventBtn","followupDate","followupNote","saveFollowupBtn"].forEach(id=>$(id).disabled=!enabled);
+    }
+    function renderProfile() {
+      const c=selected(); enableProfile(!!c);
+      $("profileAvatar").textContent=c?initials(c):"?";
+      $("profileName").textContent=c?fullName(c):"Aucun contact sélectionné";
+      $("profileMeta").textContent=c?[c.company,c.email,c.phone].filter(Boolean).join(" · ") || "Fiche relationnelle": "Choisissez un contact ou créez une fiche.";
+      fields.forEach(id=>$(id).value=c?(c[id]||""):"");
+      $("favoriteBtn").textContent=c?(c.favorite?"★ Favori":"☆ Favori"):"☆ Favori";
+      $("followupDate").value=c?(c.followupDate||""):"";
+      $("followupNote").value=c?(c.followupNote||""):"";
+      $("timeline").innerHTML=c && c.events.length ? [...c.events].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(e=>`
+        <article class="event"><div class="event-top"><span class="event-type">${escapeHtml(e.type)}</span><span class="event-date">${escapeHtml(localDate(e.date))}</span></div><p>${escapeHtml(e.text)}</p><div class="event-tools"><button class="btn small danger" data-delete-event="${escapeHtml(e.id)}">Supprimer</button></div></article>`).join("") : '<div class="empty">Aucun échange enregistré pour ce contact.</div>';
+      $("timeline").querySelectorAll("[data-delete-event]").forEach(b=>b.addEventListener("click",()=>{const x=selected(); if(!x)return; x.events=x.events.filter(e=>e.id!==b.dataset.deleteEvent); save(); renderProfile(); renderRadar();}));
+      renderList(); renderRadar();
+    }
+    function selectContact(id) { activeId=id; renderProfile(); }
+    function createContact() {
+      const c=normalizeContact({firstName:"Nouveau",lastName:"contact"});
+      contacts.unshift(c); activeId=c.id; save(); renderProfile(); $("firstName").focus(); $("firstName").select();
+    }
+    function syncFields() {
+      const c=selected(); if(!c)return;
+      fields.forEach(id=>c[id]=$(id).value.trim());
+      save(); renderList(); $("profileName").textContent=fullName(c);
+      $("profileMeta").textContent=[c.company,c.email,c.phone].filter(Boolean).join(" · ") || "Fiche relationnelle";
+      $("profileAvatar").textContent=initials(c);
+    }
+    function addEvent(type,text,date) {
+      const c=selected(); if(!c)return false;
+      if(!String(text||"").trim()) { setStatus("Ajoutez un contenu ou une description avant d'enregistrer.",true); return false; }
+      c.events.push({id:uid(),type:type||"Note",date:date||new Date().toISOString(),text:String(text).trim()});
+      save(); renderProfile(); return true;
+    }
+    function renderRadar() {
+      const active=contacts.filter(c=>c.followupDate).sort((a,b)=>a.followupDate.localeCompare(b.followupDate));
+      $("followupCount").textContent=active.length+" active"+(active.length>1?"s":"");
+      $("followupRadar").innerHTML=active.length?active.map(c=>{
+        const late=c.followupDate < new Date().toISOString().slice(0,10);
+        return `<div class="relance-card"><strong>${escapeHtml(fullName(c))} ${late?"— en retard":""}</strong><span>${escapeHtml(c.followupDate)} · ${escapeHtml(c.followupNote||"Sans note")}</span><button class="btn small" style="margin-top:8px" data-open-contact="${escapeHtml(c.id)}">Ouvrir la fiche</button></div>`;
+      }).join(""):'<div class="radar-empty">Aucune relance programmée.</div>';
+      $("followupRadar").querySelectorAll("[data-open-contact]").forEach(b=>b.addEventListener("click",()=>selectContact(b.dataset.openContact)));
+    }
+    function saveFollowup() {
+      const c=selected(); if(!c)return;
+      c.followupDate=$("followupDate").value; c.followupNote=$("followupNote").value.trim();
+      if(!c.followupDate){setStatus("Choisissez une date de relance.",true);return;}
+      save(); renderList(); renderRadar(); setStatus("Relance enregistrée.");
+    }
+    function demo() {
+      const today=new Date(), plus=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
+      contacts=[
+        normalizeContact({firstName:"Camille",lastName:"Martin",company:"Atelier Horizon",role:"Direction",email:"camille.martin@example.fr",phone:"+33 6 12 34 56 78",favorite:true,notes:"Préférence : contact par courriel le matin.",followupDate:plus(2),followupNote:"Envoyer la proposition mise à jour.",events:[{type:"Appel",date:new Date(Date.now()-86400000).toISOString(),text:"Échange positif. Demande une proposition détaillée."},{type:"Courriel",date:new Date(Date.now()-172800000).toISOString(),text:"Envoi de la présentation initiale."}]}),
+        normalizeContact({firstName:"Nicolas",lastName:"Bernard",company:"Studio Nébula",email:"n.bernard@example.com",phone:"+33 7 11 22 33 44",followupDate:plus(-1),followupNote:"Confirmer la date du rendez-vous.",events:[{type:"SMS",date:new Date().toISOString(),text:"Merci, je reviens vers vous demain."}]}),
+        normalizeContact({firstName:"Sofia",lastName:"Garcia",company:"Indépendante",email:"sofia@example.es",notes:"Échange multilingue — espagnol / français.",files:["portfolio.pdf"],events:[{type:"Photo",date:new Date(Date.now()-3600000).toISOString(),text:"Photo de référence reçue : façade du projet."}]})
+      ];
+      activeId=contacts[0].id; save(); renderProfile(); setStatus("Jeu de démonstration chargé.");
+    }
+    function csvCell(v) { return '"'+String(v??"").replace(/"/g,'""')+'"'; }
+    function download(name,content,type="text/plain;charset=utf-8") {
+      const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+    function exportCsv() {
+      const cols=["firstName","lastName","company","role","email","phone","address","website","notes","favorite","followupDate","followupNote"];
+      const rows=[cols.join(","),...contacts.map(c=>cols.map(k=>csvCell(c[k])).join(","))];
+      download("contacts-intelligent.csv","\uFEFF"+rows.join("\r\n"),"text/csv;charset=utf-8");
+    }
+    function vcardEscape(s) { return String(s??"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;"); }
+    function exportVcf() {
+      const cards=contacts.map(c=>["BEGIN:VCARD","VERSION:3.0",`N:${vcardEscape(c.lastName)};${vcardEscape(c.firstName)};;;`,`FN:${vcardEscape(fullName(c))}`,c.company?`ORG:${vcardEscape(c.company)}`:"",c.role?`TITLE:${vcardEscape(c.role)}`:"",c.phone?`TEL;TYPE=CELL:${vcardEscape(c.phone)}`:"",c.email?`EMAIL;TYPE=INTERNET:${vcardEscape(c.email)}`:"",c.address?`ADR;TYPE=HOME:;;${vcardEscape(c.address)};;;;`:"",c.website?`URL:${vcardEscape(c.website)}`:"",c.notes?`NOTE:${vcardEscape(c.notes)}`:"","END:VCARD"].filter(Boolean).join("\r\n"));
+      download("contacts-intelligent.vcf",cards.join("\r\n"),"text/vcard;charset=utf-8");
+    }
+    function parseVcard(text) {
+      const unfolded=text.replace(/\r?\n[ \t]/g,""), blocks=unfolded.split(/BEGIN:VCARD/i).slice(1);
+      return blocks.map(block=>{
+        const o={}; const lines=block.split(/\r?\n/);
+        for(const line of lines){
+          const i=line.indexOf(":");if(i<0)continue;
+          const key=line.slice(0,i).split(";")[0].toUpperCase(),val=line.slice(i+1).replace(/\\n/gi,"\n").replace(/\\,/g,",").replace(/\\;/g,";").replace(/\\\\/g,"\\");
+          if(key==="N"){const p=val.split(";");o.lastName=p[0]||"";o.firstName=p[1]||"";}
+          if(key==="FN"&&!o.firstName&&!o.lastName)o.firstName=val;
+          if(key==="ORG")o.company=val;if(key==="TITLE")o.role=val;if(key==="TEL"&&!o.phone)o.phone=val;if(key==="EMAIL"&&!o.email)o.email=val;if(key==="ADR")o.address=val.split(";").filter(Boolean).join(" ");if(key==="URL")o.website=val;if(key==="NOTE")o.notes=val;
+        }
+        return normalizeContact(o);
+      }).filter(c=>fullName(c)!=="Contact sans nom"||c.email||c.phone);
+    }
+    function parseCsv(text) {
+      const rows=[];let row=[],cell="",quoted=false;
+      for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];
+        if(ch==='"'&&quoted&&next==='"'){cell+='"';i++;}
+        else if(ch==='"')quoted=!quoted;
+        else if(ch===","&&!quoted){row.push(cell);cell="";}
+        else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&next==="\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell="";}
+        else cell+=ch;
+      }
+      row.push(cell);if(row.some(x=>x.trim()))rows.push(row);
+      if(rows.length<2)return [];
+      const headers=rows.shift().map(x=>x.trim().toLowerCase());
+      const aliases={prenom:"firstName",prénom:"firstName",firstname:"firstName",first_name:"firstName",nom:"lastName",lastname:"lastName",last_name:"lastName",entreprise:"company",organisation:"company",company:"company",fonction:"role",role:"role",email:"email",courriel:"email",telephone:"phone",téléphone:"phone",phone:"phone",adresse:"address",address:"address",site:"website",website:"website",notes:"notes",note:"notes"};
+      return rows.map(r=>{const o={};headers.forEach((h,i)=>{const k=aliases[h]||h;if(["firstName","lastName","company","role","email","phone","address","website","notes"].includes(k))o[k]=r[i]||"";});return normalizeContact(o);});
+    }
+    async function importFile(file) {
+      const text=await file.text();let incoming=[];
+      const ext=file.name.toLowerCase().split(".").pop();
+      if(ext==="vcf"||ext==="vcard")incoming=parseVcard(text);
+      else if(ext==="csv")incoming=parseCsv(text.replace(/^\uFEFF/,""));
+      else if(ext==="json"){const data=JSON.parse(text);incoming=(Array.isArray(data)?data:(data.contacts||[])).map(normalizeContact);}
+      else throw new Error("Format non pris en charge.");
+      if(!incoming.length)throw new Error("Aucun contact exploitable trouvé dans ce fichier.");
+      const known=new Set(contacts.map(c=>(c.email||"").toLowerCase()).filter(Boolean));
+      let added=0;
+      incoming.forEach(c=>{if(c.email&&known.has(c.email.toLowerCase()))return;contacts.push(c);if(c.email)known.add(c.email.toLowerCase());added++;});
+      save();if(!activeId&&contacts.length)activeId=contacts[0].id;renderProfile();
+      setStatus(`${added} contact(s) importé(s)${incoming.length-added?" · doublons par courriel ignorés":""}.`,false,"importStatus");
+    }
+    function icsEscape(value) { return String(value??"").replace(/\\/g,"\\\\").replace(/\r\n|\n|\r/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;"); }
+    function icsDate(dateString) {
+      const d=new Date(dateString+"T09:00:00");
+      return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"T090000";
+    }
+    function genererContenuIcs() {
+      const entries=contacts.filter(c=>c.followupDate);
+      const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+      const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Contact Intelligent//Relances//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+      entries.forEach(c=>{
+        lines.push("BEGIN:VEVENT",`UID:${c.id}@contact-intelligent`,`DTSTAMP:${stamp}`,`DTSTART:${icsDate(c.followupDate)}`,`SUMMARY:${icsEscape("Relance : "+fullName(c))}`,`DESCRIPTION:${icsEscape(c.followupNote||"Relance de contact")}`, "END:VEVENT");
+      });
+      lines.push("END:VCALENDAR");
+      return lines.join("\r\n")+"\r\n";
+    }
+    function telechargerIcs() {
+      const count=contacts.filter(c=>c.followupDate).length;
+      if(!count){setStatus("Aucune relance à exporter.",true);return;}
+      download("relances-contact-intelligent.ics",genererContenuIcs(),"text/calendar;charset=utf-8");
+      setStatus(`${count} relance(s) exportée(s) au format iCalendar.`);
+    }
+    async function translateText(text,target) {
+      const source=String(text||"").trim();if(!source)throw new Error("Saisissez un texte à traduire.");
+      const chunks=source.match(/[\s\S]{1,450}/g)||[];
+      const translated=[];
+      for(const chunk of chunks){
+        const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(chunk)+"&langpair=auto|"+encodeURIComponent(target);
+        const response=await fetch(url);if(!response.ok)throw new Error("Service de traduction momentanément indisponible.");
+        const data=await response.json();const result=data?.responseData?.translatedText;
+        if(!result)throw new Error("La traduction n'a pas pu être obtenue.");
+        const holder=document.createElement("textarea");holder.innerHTML=result;translated.push(holder.value);
+      }
+      return translated.join("");
+    }
+    async function doTranslate() {
+      const c=selected();let source=$("translateInput").value;
+      if($("translateScope").value==="exchanges"){
+        if(!c) {setStatus("Sélectionnez un contact.",true);return;}
+        source=c.events.slice(-5).map(e=>`${e.type} — ${localDate(e.date)} : ${e.text}`).join("\n\n");
+      }
+      if(!source.trim()){setStatus("Aucun texte à traduire.",true);return;}
+      $("translateBtn").disabled=true;$("translationResult").textContent="Traduction en cours…";
+      try {lastTranslation=await translateText(source,$("targetLanguage").value);$("translationResult").textContent=lastTranslation;$("injectTranslationBtn").disabled=!c;$("addTranslationEventBtn").disabled=!c;setStatus("Traduction terminée.");}
+      catch(err){$("translationResult").textContent=err.message+" Vérifiez votre connexion puis réessayez.";setStatus(err.message,true);}
+      finally{$("translateBtn").disabled=false;}
+    }
+    function bind() {
+      $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;activeFilter=b.dataset.filter;$("filters").querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));renderList();});
+      $("searchInput").addEventListener("input",renderList);
+      fields.forEach(id=>$(id).addEventListener("change",syncFields));
+      $("newContactBtn").addEventListener("click",createContact);
+      $("favoriteBtn").addEventListener("click",()=>{const c=selected();if(!c)return;c.favorite=!c.favorite;save();renderProfile();});
+      $("deleteContactBtn").addEventListener("click",()=>{const c=selected();if(!c)return;if(!confirm(`Supprimer la fiche « ${fullName(c)} » ?`))return;contacts=contacts.filter(x=>x.id!==c.id);activeId=contacts[0]?.id||null;save();renderProfile();});
+      $("addEventBtn").addEventListener("click",()=>{$("eventText").focus();});
+      $("eventDate").value=dateInputValue();
+      $("saveEventBtn").addEventListener("click",()=>{if(addEvent($("eventType").value,$("eventText").value,$("eventDate").value?new Date($("eventDate").value).toISOString():new Date().toISOString())){$("eventText").value="";$("eventDate").value=dateInputValue();}});
+      $("saveFollowupBtn").addEventListener("click",saveFollowup);
+      $("exportIcsBtn").addEventListener("click",telechargerIcs);
+      $("demoBtn").addEventListener("click",()=>{if(contacts.length&&!confirm("Remplacer les contacts actuels par les contacts de démonstration ?"))return;demo();});
+      $("resetBtn").addEventListener("click",()=>{if(!confirm("Effacer toutes les fiches enregistrées dans ce navigateur ? Cette action est irréversible sans export préalable."))return;contacts=[];activeId=null;localStorage.removeItem(STORAGE_KEY);renderProfile();setStatus("Répertoire réinitialisé.");});
+      $("importBtn").addEventListener("click",()=>$("fileInput").click());
+      $("fileInput").addEventListener("change",async e=>{for(const f of e.target.files){try{await importFile(f);}catch(err){setStatus(`${f.name} : ${err.message}`,true,"importStatus");}}e.target.value="";});
+      $("exportVcfBtn").addEventListener("click",exportVcf);$("exportCsvBtn").addEventListener("click",exportCsv);
+      const dz=$("dropZone");["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("drag");}));
+      ["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("drag");}));
+      dz.addEventListener("drop",async e=>{for(const f of e.dataTransfer.files){try{await importFile(f);}catch(err){setStatus(`${f.name} : ${err.message}`,true,"importStatus");}}});
+      $("translateBtn").addEventListener("click",doTranslate);
+      $("injectTranslationBtn").addEventListener("click",()=>{const c=selected();if(!c||!lastTranslation)return;const prefix=c.notes?c.notes+"\n\n":"";c.notes=prefix+"[Traduction "+$("targetLanguage").value.toUpperCase()+"] "+lastTranslation;$("notes").value=c.notes;save();setStatus("Traduction ajoutée aux notes du contact.");});
+      $("addTranslationEventBtn").addEventListener("click",()=>{if(addEvent("Note","[Traduction "+$("targetLanguage").value.toUpperCase()+"] "+lastTranslation))setStatus("Traduction ajoutée à l'historique.");});
+      $("translateScope").addEventListener("change",()=>{$("translateInput").placeholder=$("translateScope").value==="exchanges"?"Les cinq derniers échanges seront traduits…":"Saisissez un message à traduire…";});
+    }
+    function init() {
+      try {
+        load();bind();
+        if(contacts.length){activeId=contacts[0].id;}
+        renderProfile();
+        if(!contacts.length)setStatus("Répertoire prêt. Importez vos contacts ou chargez la démo.");
+      } catch(err) {
+        console.error("Erreur d'initialisation Contact Intelligent :",err);
+        document.body.innerHTML='<main style="max-width:760px;margin:10vh auto;padding:28px;color:#edf8ff;background:#102333;border:1px solid #3fd8ff;border-radius:18px;font:16px system-ui"><h1 style="color:#3fd8ff">Contact Intelligent</h1><h2>Une erreur empêche le démarrage de l’application.</h2><p id="fatalMessage"></p><p>Rechargez la page. Si le problème persiste, vérifiez la console du navigateur.</p></main>';
+        const message=document.getElementById("fatalMessage");if(message)message.textContent=err?.message||String(err);
+      }
+    }
+    document.addEventListener("DOMContentLoaded",init);
+  })();
+  </script>
+
+<script type="module">
+(() => {
+  const PROJECT_URL = "https://lsvfgknxxbhpsgptfxwt.supabase.co";
+  const PUBLIC_KEY = "sb_publishable_EOu9Iteyr3zDCkWOMGzSUA_-6SM04ZM";
+  const APP = "contact-intelligent";
+  const status = document.getElementById("nuageHistoryStatus");
+  const list = document.getElementById("nuageHistoryList");
+  if (!status || !list) return;
+  const say = (message, error=false) => { status.textContent=message; status.style.color=error?"#ff9aa5":"var(--muted)"; };
+  const esc = value => String(value ?? "").replace(/[&<>\"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#39;"}[c]));
+  let db=null, connected=false, centralContacts=[], lastKey="";
+  async function connect(){
+    const {createClient}=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    db=createClient(PROJECT_URL,PUBLIC_KEY,{auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    const parentOrigin="https://univers.rodolphetorrestirado.com";
+    if(window.parent!==window){
+      const nonce=crypto.randomUUID();
+      const session=await new Promise((resolve,reject)=>{
+        const timeout=setTimeout(()=>{window.removeEventListener("message",receive);reject(new Error("Session centrale non reçue."));},8000);
+        const receive=event=>{if(event.source!==window.parent||event.origin!==parentOrigin||event.data?.nonce!==nonce)return;clearTimeout(timeout);window.removeEventListener("message",receive);resolve(event.data.type==="MU_CENTRAL_APP_SESSION_RESPONSE"&&event.data.app===APP?event.data.session:null);};
+        window.addEventListener("message",receive);
+        window.parent.postMessage({type:"MU_CENTRAL_APP_SESSION_REQUEST",nonce,app:APP},parentOrigin);
+      });
+      if(!session?.access_token||!session?.refresh_token)throw new Error("Session Mon Univers indisponible.");
+      const applied=await db.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
+      if(applied.error)throw applied.error;
+    }
+    const user=await db.auth.getUser();
+    if(user.error||!user.data?.user)throw new Error("Ouvre Contact Intelligent depuis Mon Univers pour accéder aux données privées.");
+    connected=true;
+    await loadCentralContacts();
+    say("Connecté à Mon Univers · historique Mon Nuage actif.");
+    await syncSelected();
+  }
+  async function loadCentralContacts(){
+    const result=await db.functions.invoke("central-contacts",{body:{action:"list",include_archived:false,limit:1000,offset:0}});
+    if(result.error)throw result.error;
+    if(!result.data?.ok)throw new Error(result.data?.error||"Carnet central indisponible.");
+    centralContacts=Array.isArray(result.data.data)?result.data.data:[];
+  }
+  const normPhone=value=>String(value||"").replace(/[^+\\d]/g,"").replace(/^00/,"+");
+  const normMail=value=>String(value||"").trim().toLowerCase();
+  function matchContact(){
+    const email=normMail(document.getElementById("email")?.value);
+    const phone=normPhone(document.getElementById("phone")?.value);
+    if(!email&&!phone)return null;
+    return centralContacts.find(c=>{
+      const mails=[c.email,c.primary_email,c.email_personal,c.email_professional,...(Array.isArray(c.emails)?c.emails.map(x=>typeof x==="string"?x:x?.value):[])].map(normMail).filter(Boolean);
+      const phones=[c.phone,c.primary_phone,c.phone_personal,c.phone_professional,...(Array.isArray(c.phones)?c.phones.map(x=>typeof x==="string"?x:x?.value):[])].map(normPhone).filter(Boolean);
+      return (email&&mails.includes(email))||(phone&&phones.includes(phone));
+    })||null;
+  }
+  function dateLabel(value){const d=new Date(value);return Number.isNaN(d.getTime())?String(value||""):d.toLocaleString("fr-FR");}
+  function eventText(event){return event.body_text||event.text||event.content||event.transcript||event.preview||event.description||event.subject||"Échange reçu";}
+  function renderEvents(events){
+    if(!events.length){list.innerHTML='<div class="nuage-history-empty">Aucun échange centralisé trouvé pour ce contact.</div>';return;}
+    list.innerHTML=events.map(event=>{
+      const title=[event.channel,event.event_type,event.direction].filter(Boolean).join(" · ")||"Échange";
+      const attachments=Array.isArray(event.attachments)?event.attachments:(Array.isArray(event.metadata?.attachments)?event.metadata.attachments:[]);
+      const links=attachments.map(file=>{const url=file.url||file.signed_url||file.download_url;const name=file.name||file.file_name||"Pièce jointe";return url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(name)+'</a>':'';}).join("");
+      const transcript=event.transcript||event.metadata?.transcript||"";
+      return '<article class="nuage-history-item"><header><span>'+esc(title)+'</span><time>'+esc(dateLabel(event.occurred_at||event.created_at||event.date))+'</time></header><p>'+esc(event.subject?event.subject+"\\n":"")+esc(eventText(event))+'</p>'+(transcript&&transcript!==eventText(event)?'<p style="margin-top:7px;color:var(--muted)">Transcription : '+esc(transcript)+'</p>':"")+links+'</article>';
+    }).join("");
+  }
+  async function syncSelected(){
+    if(!connected)return;
+    const name=document.getElementById("profileName")?.textContent||"";
+    const email=normMail(document.getElementById("email")?.value),phone=normPhone(document.getElementById("phone")?.value);
+    const key=[name,email,phone].join("|");if(!email&&!phone){say("Ajoute un courriel ou un téléphone pour retrouver la fiche centrale.");list.innerHTML='<div class="nuage-history-empty">Aucune coordonnée ne permet encore de relier cette fiche à Mon Nuage.</div>';return;}
+    if(key===lastKey)return;lastKey=key;
+    try{
+      const contact=matchContact();
+      if(!contact?.id){say("Contact non retrouvé dans le carnet central.",true);list.innerHTML='<div class="nuage-history-empty">Cette fiche locale ne correspond à aucun contact central par courriel ou téléphone. Aucun historique séparé ne sera créé.</div>';return;}
+      say("Chargement de l’historique Mon Nuage…");
+      const result=await db.functions.invoke("communication-hub",{body:{action:"contact-timeline",contact_id:String(contact.id),app_slug:APP}});
+      if(result.error)throw result.error;
+      if(!result.data?.ok)throw new Error(result.data?.error||"Historique Mon Nuage indisponible.");
+      const events=Array.isArray(result.data.data)?result.data.data:[];
+      renderEvents(events);say("Synchronisé avec Mon Nuage · "+events.length+" échange(s).");
+    }catch(error){lastKey="";say("Synchronisation impossible : "+(error.message||error),true);list.innerHTML='<div class="nuage-history-empty">L’historique central n’a pas pu être chargé. Les données locales ne sont pas présentées comme synchronisées.</div>';}
+  }
+  const observer=new MutationObserver(()=>{lastKey="";syncSelected();});
+  observer.observe(document.getElementById("profileName"),{childList:true,subtree:true,characterData:true});
+  ["email","phone"].forEach(id=>document.getElementById(id)?.addEventListener("change",()=>{lastKey="";syncSelected();}));
+  connect().catch(error=>say(error.message||"Connexion Mon Univers indisponible.",true));
+  window.addEventListener("focus",()=>{lastKey="";syncSelected();});
+})();
+</script>
+</body>
 </html>
